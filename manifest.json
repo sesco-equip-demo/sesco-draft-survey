@@ -1,0 +1,17 @@
+{
+  "name": "سيسكو ترانس — حساب الدرافت سيرفي",
+  "short_name": "الدرافت سيرفي",
+  "description": "حساب كمية الشحنة بطريقة الدرافت سيرفي لأي مركب — يعمل أوفلاين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2f7",
+  "theme_color": "#0d2b45",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

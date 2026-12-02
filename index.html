@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2b45">
+<title>الدرافت سيرفي — حساب كمية الشحنة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:'Cairo';font-style:normal;font-weight:400 900;font-display:swap;
+  src:url('cairo-arabic.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+FB50-FDFF,U+FE70-FEFC;}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:400 900;font-display:swap;
+  src:url('cairo-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF;}
+:root{
+  --navy:#0d2b45; --navy-2:#164a72; --gold:#c9a227; --gold-2:#e0b73a;
+  --bg:#eef2f7; --surface:#ffffff; --line:#dbe3ee; --text:#13212f; --muted:#64748b;
+  --ok:#1f9d6b; --danger:#b42318; --radius:16px;
+  --shadow:0 1px 2px rgba(16,38,60,.06), 0 8px 24px rgba(16,38,60,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo',system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+.appbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);color:#fff;padding:12px 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 14px rgba(13,43,69,.28);border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:44px;height:44px;border-radius:11px;flex:none;background:#fff;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;overflow:hidden}
+.mark img{width:100%;height:100%;object-fit:cover}
+.titles h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.sub{font-size:11px;color:rgba(255,255,255,.66);display:block;margin-top:-2px}
+main{padding:14px 14px 110px;max-width:760px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h2 .n{width:22px;height:22px;border-radius:7px;background:#eef4fb;color:var(--navy-2);font-size:12px;display:grid;place-items:center;border:1px solid #dbe7f5;flex:none}
+.grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.grid.three{grid-template-columns:1fr 1fr 1fr}
+.grid.one{grid-template-columns:1fr}
+@media (max-width:520px){.grid.three{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input{font-family:inherit;font-size:15px;color:var(--text);background:#fbfdff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;transition:border-color .15s, box-shadow .15s}
+.field input:focus{outline:none;border-color:var(--navy-2);box-shadow:0 0 0 3px rgba(22,74,114,.12);background:#fff}
+.hint{font-size:11.5px;color:var(--muted)}
+.draft-table{width:100%;border-collapse:collapse;font-size:14px}
+.draft-table th{background:#eef4fb;color:var(--navy-2);border:1px solid #dbe7f5;padding:6px;font-size:12.5px}
+.draft-table td{border:1px solid var(--line);padding:4px}
+.draft-table td.lbl{background:#fbfdff;font-weight:600;font-size:13px;padding:6px 8px;white-space:nowrap}
+.draft-table input{width:100%;border:none;background:transparent;font-family:inherit;font-size:15px;padding:6px;text-align:center}
+.draft-table input:focus{outline:none;background:#eef4fb;border-radius:6px}
+.draft-table td.avg{background:#f4f8fc;font-weight:800;color:var(--navy);text-align:center;font-size:14px}
+.btn{border:none;border-radius:12px;padding:13px 18px;font-size:15.5px;font-weight:800;cursor:pointer;transition:transform .06s, box-shadow .15s;box-shadow:var(--shadow)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);color:#fff;border-bottom:3px solid var(--gold);width:100%;font-size:17px;padding:15px}
+.btn-gold{background:linear-gradient(135deg,var(--gold) 0%, var(--gold-2) 100%);color:#0d2b45}
+.btn-ghost{background:#fff;color:var(--navy-2);border:1px solid var(--line)}
+.actions{display:flex;gap:10px;position:fixed;bottom:0;right:0;left:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(238,242,247,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:25;max-width:760px;margin:0 auto}
+.actions .btn-primary{flex:2}
+.actions .btn-gold{flex:1.2;padding:13px 10px;font-size:14px}
+.actions .btn-ghost{flex:1;padding:13px 10px;font-size:14px}
+.result-big{background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);color:#fff;border-radius:var(--radius);padding:18px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:var(--shadow);margin-bottom:14px}
+.result-big .cap{font-size:13px;color:rgba(255,255,255,.75);font-weight:600}
+.result-big .val{font-size:34px;font-weight:900;color:var(--gold-2);line-height:1.3}
+.result-big .unit{font-size:15px;color:rgba(255,255,255,.8);font-weight:700}
+.res-table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden}
+.res-table th{background:var(--navy);color:#fff;padding:8px 6px;font-size:12.5px}
+.res-table td{border:1px solid var(--line);padding:6px;text-align:center}
+.res-table td.l{text-align:right;font-weight:600;background:#fbfdff;white-space:nowrap}
+.res-table tr.hl td{background:#fdf6e3;font-weight:800;color:var(--navy)}
+.res-table tr.tot td{background:#eef4fb;font-weight:800;color:var(--navy)}
+#results{display:none}
+.sign-note{font-size:11.5px;color:var(--muted);background:#f4f8fc;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.toast{position:fixed;top:70px;right:50%;transform:translateX(50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow);z-index:50;display:none}
+h2 svg{width:20px;height:20px;flex:none}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand">
+    <div class="mark"><img src="icon-192.png" alt="مركب شحن"></div>
+    <div class="titles">
+      <h1>حساب الدرافت سيرفي</h1>
+      <span class="sub">سيسكو ترانس — حساب كمية الشحنة لأي مركب</span>
+    </div>
+  </div>
+  <div class="mark" style="background:rgba(255,255,255,.10)">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#e0b73a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18l-2 4H5l-2-4z" fill="#e0b73a" stroke="none"/><path d="M4 17v-3h16v3"/><path d="M7 14v-2.5h4V14"/><path d="M12 14V9h4v5"/><path d="M13.5 9V6.5"/><path d="M1.5 21.5c1.2 1 2.4 1 3.6 0s2.4-1 3.6 0 2.4 1 3.6 0 2.4-1 3.6 0 2.4 1 3.6 0 2.4-1 3.6 0" stroke="#b6e6f7"/></svg>
+  </div>
+</header>
+<main>
+  <!-- Ship data -->
+  <section class="card">
+    <h2><span class="n">١</span>بيانات المركب</h2>
+    <div class="grid">
+      <div class="field"><label>اسم المركب</label><input id="shipName" type="text" placeholder="مثال: MV UREA STAR"></div>
+      <div class="field"><label>الميناء / التاريخ</label><input id="voyageInfo" type="text" placeholder="دمياط — ٢/١٢/٢٠٢٦"></div>
+      <div class="field"><label>الطول بين العمودين LBP (م)</label><input id="lbp" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>وزن المركب الفاضي Light Ship (طن)</label><input id="lightship" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>مسافة علامة غاطس المقدمة من العمود الأمامي dF (م)</label><input id="dF" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>مسافة علامة غاطس المؤخرة من العمود الخلفي dA (م)</label><input id="dA" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>الثابت Constant (طن)</label><input id="constant" type="number" step="any" inputmode="decimal"></div>
+      <div class="field" style="justify-content:flex-end"><label>&nbsp;</label><button type="button" class="btn btn-ghost" id="sampleBtn" style="padding:9px 10px;font-size:13px">عبّي مثال: FINEX</button></div>
+    </div>
+  </section>
+
+  <!-- Survey sections (initial / final) built by JS -->
+  <div id="surveyBlocks"></div>
+
+  <div class="sign-note">
+    الإشارات: الميل موجب = ميل للمؤخرة. LCF موجب = خلف منتصف المركب وسالب = أمامه.
+    تصحيح الميل الأول بيتحسب بإشارته تلقائي، وتصحيح نيموتو دايمًا موجب. بياناتك بتتحفظ على جهازك تلقائي.
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="result-big">
+      <div class="cap">كمية الشحنة المحملة</div>
+      <div class="val" id="cargoVal">—</div>
+      <div class="unit">طن</div>
+    </div>
+    <section class="card">
+      <h2><span class="n">✓</span>نتيجة الحساب بالتفصيل</h2>
+      <table class="res-table" id="resTable"></table>
+      <div class="hint" style="margin-top:8px">لو كان فيه بضاعة محملة قبل القراءة الأولى، اطرحها من النتيجة.</div>
+    </section>
+  </div>
+</main>
+
+<div class="actions">
+  <button class="btn btn-primary" id="calcBtn">احسب الدرافت سيرفي</button>
+  <button class="btn btn-gold" id="excelBtn">تصدير Excel</button>
+  <button class="btn btn-ghost" id="clearBtn">مسح</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
