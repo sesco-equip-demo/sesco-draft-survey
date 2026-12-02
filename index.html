@@ -96,14 +96,14 @@ h2 svg{width:20px;height:20px;flex:none}
   <section class="card">
     <h2><span class="n">١</span>بيانات المركب</h2>
     <div class="grid">
-      <div class="field"><label>اسم المركب</label><input id="shipName" type="text" placeholder="مثال: MV UREA STAR"></div>
+      <div class="field"><label>اسم المركب</label><input id="shipName" type="text" placeholder="مثال: م/س نجمة اليوريا"></div>
       <div class="field"><label>الميناء / التاريخ</label><input id="voyageInfo" type="text" placeholder="دمياط — ٢/١٢/٢٠٢٦"></div>
-      <div class="field"><label>الطول بين العمودين LBP (م)</label><input id="lbp" type="number" step="any" inputmode="decimal"></div>
-      <div class="field"><label>وزن المركب الفاضي Light Ship (طن)</label><input id="lightship" type="number" step="any" inputmode="decimal"></div>
-      <div class="field"><label>مسافة علامة غاطس المقدمة من العمود الأمامي dF (م)</label><input id="dF" type="number" step="any" inputmode="decimal"></div>
-      <div class="field"><label>مسافة علامة غاطس المؤخرة من العمود الخلفي dA (م)</label><input id="dA" type="number" step="any" inputmode="decimal"></div>
-      <div class="field"><label>الثابت Constant (طن)</label><input id="constant" type="number" step="any" inputmode="decimal"></div>
-      <div class="field" style="justify-content:flex-end"><label>&nbsp;</label><button type="button" class="btn btn-ghost" id="sampleBtn" style="padding:9px 10px;font-size:13px">عبّي مثال: FINEX</button></div>
+      <div class="field"><label>الطول بين العمودين (م)</label><input id="lbp" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>وزن المركب الفاضي (طن)</label><input id="lightship" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>مسافة علامة غاطس المقدمة من العمود الأمامي (م)</label><input id="dF" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>مسافة علامة غاطس المؤخرة من العمود الخلفي (م)</label><input id="dA" type="number" step="any" inputmode="decimal"></div>
+      <div class="field"><label>الثابت (طن)</label><input id="constant" type="number" step="any" inputmode="decimal"></div>
+      <div class="field" style="justify-content:flex-end"><label>&nbsp;</label><button type="button" class="btn btn-ghost" id="sampleBtn" style="padding:9px 10px;font-size:13px">عبّي مثال: فينكس</button></div>
     </div>
   </section>
 
@@ -111,7 +111,7 @@ h2 svg{width:20px;height:20px;flex:none}
   <div id="surveyBlocks"></div>
 
   <div class="sign-note">
-    الإشارات: الميل موجب = ميل للمؤخرة. LCF موجب = خلف منتصف المركب وسالب = أمامه.
+    الإشارات: الميل موجب = ميل للمؤخرة. مركز الطفو موجب = خلف منتصف المركب وسالب = أمامه.
     تصحيح الميل الأول بيتحسب بإشارته تلقائي، وتصحيح نيموتو دايمًا موجب. بياناتك بتتحفظ على جهازك تلقائي.
   </div>
 
@@ -132,7 +132,7 @@ h2 svg{width:20px;height:20px;flex:none}
 
 <div class="actions">
   <button class="btn btn-primary" id="calcBtn">احسب الدرافت سيرفي</button>
-  <button class="btn btn-gold" id="excelBtn">تصدير Excel</button>
+  <button class="btn btn-gold" id="excelBtn">تصدير إلى إكسل</button>
   <button class="btn btn-ghost" id="clearBtn">مسح</button>
 </div>
 <div class="toast" id="toast"></div>
