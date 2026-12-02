@@ -221,7 +221,7 @@ document.getElementById("sampleBtn").addEventListener("click", function(){
   Object.keys(vals).forEach(function(id){ var e=document.getElementById(id); if(e) e.value=vals[id]; });
   ["f","m","a"].forEach(function(p){ var mm=meanDraft("final",p); document.getElementById("final_"+p+"Avg").textContent=fmt(mm,3); });
   saveAll();
-  toast("اتعبّى مثال فينكس — كمّل LBP والجداول الهيدروستاتيكية من أوراق المركب");
+  toast("اتعبّى مثال فينكس — كمّل الطول بين العمودين والجداول الهيدروستاتيكية من أوراق المركب");
 });
 
 /* persistence */
