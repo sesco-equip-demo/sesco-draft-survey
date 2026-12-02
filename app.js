@@ -6,27 +6,27 @@ var SIDES = [
   {key:"initial", num:"٢", title:"القراءة الأولى — قبل التحميل"},
   {key:"final",   num:"٣", title:"القراءة النهائية — بعد التحميل"}
 ];
-var DRAFT_ROWS = [["f","غاطس المقدمة FWD"],["m","غاطس المنتصف MID"],["a","غاطس المؤخرة AFT"]];
+var DRAFT_ROWS = [["f","غاطس المقدمة"],["m","غاطس المنتصف"],["a","غاطس المؤخرة"]];
 var HYDRO = [
-  ["disp","الإزاحة من الجدول Displacement (طن)"],
-  ["tpc","TPC (طن/سم)"],
-  ["lcf","LCF من منتصف المركب (م) — (+ خلف / - أمام)"],
-  ["mctP","MCT عند غاطس +0.5 م (طن.م/سم)"],
-  ["mctM","MCT عند غاطس -0.5 م (طن.م/سم)"],
+  ["disp","الإزاحة من الجدول (طن)"],
+  ["tpc","طن لكل سم غمر (طن/سم)"],
+  ["lcf","مركز الطفو من منتصف المركب (م) — (+ خلف / - أمام)"],
+  ["mctP","عزم تغيير الميل لكل سم عند غاطس زائد ٠٫٥ م (طن.م/سم)"],
+  ["mctM","عزم تغيير الميل لكل سم عند غاطس ناقص ٠٫٥ م (طن.م/سم)"],
   ["dens","كثافة ماء الميناء (هيدرومتر)"]
 ];
 var DEDS = [
-  ["ballast","مياه الصابورة Ballast (طن)"],
-  ["fo","فيويل F.O. (طن)"],
-  ["do","ديزل D.O. (طن)"],
-  ["fw","مياه عذبة F.W. (طن)"],
+  ["ballast","مياه الصابورة (طن)"],
+  ["fo","وقود ثقيل (طن)"],
+  ["do","ديزل (طن)"],
+  ["fw","مياه عذبة (طن)"],
   ["other","أخرى (طن)"]
 ];
 var SHIP_FIELDS = ["shipName","voyageInfo","lbp","lightship","dF","dA","constant"];
 
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
 function num(id){ var v=parseFloat((document.getElementById(id)||{}).value); return isNaN(v)?null:v; }
-function fmt(x, d){ if(x==null||isNaN(x)) return "—"; return x.toLocaleString("en-US",{minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmt(x, d){ if(x==null||isNaN(x)) return "—"; return x.toLocaleString("ar-EG",{minimumFractionDigits:d, maximumFractionDigits:d,useGrouping:false}); }
 
 /* Build survey blocks */
 var wrap = document.getElementById("surveyBlocks");
@@ -82,8 +82,8 @@ function computeSide(side, ship){
   var disp=num(side+"_disp"), tpc=num(side+"_tpc"), lcf=num(side+"_lcf"),
       mctP=num(side+"_mctP"), mctM=num(side+"_mctM"), dens=num(side+"_dens");
   var missing=[];
-  if(disp==null)missing.push("الإزاحة"); if(tpc==null)missing.push("TPC");
-  if(lcf==null)missing.push("LCF"); if(mctP==null||mctM==null)missing.push("MCT");
+  if(disp==null)missing.push("الإزاحة"); if(tpc==null)missing.push("طن لكل سم غمر");
+  if(lcf==null)missing.push("مركز الطفو"); if(mctP==null||mctM==null)missing.push("عزم تغيير الميل");
   if(dens==null)missing.push("الكثافة");
   if(missing.length) return {ok:false, reason:"ناقص في "+(side==="initial"?"القراءة الأولى":"القراءة النهائية")+": "+missing.join("، ")};
   var lbm = ship.lbp - (ship.dF||0) - (ship.dA||0);
@@ -120,7 +120,7 @@ var lastResult=null;
 
 document.getElementById("calcBtn").addEventListener("click", function(){
   var ship=readShip();
-  if(ship.lbp==null||ship.lbp<=0){ toast("اكتب الطول بين العمودين LBP الأول"); return; }
+  if(ship.lbp==null||ship.lbp<=0){ toast("اكتب الطول بين العمودين الأول"); return; }
   var ini=computeSide("initial",ship); if(!ini.ok){ toast(ini.reason); return; }
   var fin=computeSide("final",ship);   if(!fin.ok){ toast(fin.reason); return; }
   var cargo = fin.net - ini.net;
@@ -131,7 +131,7 @@ document.getElementById("calcBtn").addEventListener("click", function(){
     ["متوسط غاطس المنتصف (م)", fmt(ini.mM,3), fmt(fin.mM,3)],
     ["متوسط غاطس المؤخرة (م)", fmt(ini.mA,3), fmt(fin.mA,3)],
     ["الميل الظاهري (م)", fmt(ini.trim,3), fmt(fin.trim,3)],
-    ["الغاطس الربعي Quarter Mean (م)", fmt(ini.qm,3), fmt(fin.qm,3)],
+    ["الغاطس الربعي (م)", fmt(ini.qm,3), fmt(fin.qm,3)],
     ["الميل الحقيقي (م)", fmt(ini.trueTrim,3), fmt(fin.trueTrim,3)],
     ["الإزاحة من الجدول (طن)", fmt(ini.disp,1), fmt(fin.disp,1)],
     ["تصحيح الميل الأول (طن)", fmt(ini.corr1,1), fmt(fin.corr1,1)],
@@ -156,13 +156,13 @@ document.getElementById("excelBtn").addEventListener("click", function(){
   var R=lastResult, ship=R.ship, ini=R.ini, fin=R.fin;
   function dedRow(v, lbl){ return [lbl, v.ballast??v]; }
   var aoa=[
-    ["حساب كمية الشحنة بطريقة الدرافت سيرفي (Draft Survey)"],
+    ["حساب كمية الشحنة بطريقة الدرافت سيرفي"],
     ["سيسكو ترانس"],
     [],
     ["اسم المركب", ship.shipName||"", "الميناء / التاريخ", ship.voyageInfo||""],
-    ["LBP (م)", ship.lbp, "مسافة علامة المقدمة dF (م)", ship.dF||0],
-    ["مسافة علامة المؤخرة dA (م)", ship.dA||0, "وزن المركب الفاضي (طن)", ship.lightship||""],
-    ["الثابت Constant (طن)", ship.constant||""],
+    ["الطول بين العمودين (م)", ship.lbp, "مسافة علامة المقدمة (م)", ship.dF||0],
+    ["مسافة علامة المؤخرة (م)", ship.dA||0, "وزن المركب الفاضي (طن)", ship.lightship||""],
+    ["الثابت (طن)", ship.constant||""],
     [],
     ["البند","قبل التحميل","بعد التحميل"],
     ["غاطس المقدمة — متوسط (م)", ini.mF, fin.mF],
@@ -171,18 +171,18 @@ document.getElementById("excelBtn").addEventListener("click", function(){
     ["الميل الظاهري (م)", ini.trim, fin.trim],
     ["غاطس المقدمة المصحح (م)", ini.cF, fin.cF],
     ["غاطس المؤخرة المصحح (م)", ini.cA, fin.cA],
-    ["الغاطس الربعي QM (م)", ini.qm, fin.qm],
+    ["الغاطس الربعي (م)", ini.qm, fin.qm],
     ["الميل الحقيقي (م)", ini.trueTrim, fin.trueTrim],
     ["الإزاحة من الجدول (طن)", ini.disp, fin.disp],
-    ["TPC (طن/سم)", ini.tpc, fin.tpc],
-    ["LCF (م)", ini.lcf, fin.lcf],
+    ["طن لكل سم غمر (طن/سم)", ini.tpc, fin.tpc],
+    ["مركز الطفو (م)", ini.lcf, fin.lcf],
     ["كثافة الماء", ini.dens, fin.dens],
     ["تصحيح الميل الأول (طن)", ini.corr1, fin.corr1],
     ["تصحيح الميل الثاني — نيموتو (طن)", ini.corr2, fin.corr2],
     ["تصحيح الكثافة (طن)", ini.densCorr, fin.densCorr],
     ["الإزاحة المصححة (طن)", ini.corrDisp, fin.corrDisp],
     ["مياه الصابورة (طن)", ini.dedVals.ballast, fin.dedVals.ballast],
-    ["فيويل (طن)", ini.dedVals.fo, fin.dedVals.fo],
+    ["وقود ثقيل (طن)", ini.dedVals.fo, fin.dedVals.fo],
     ["ديزل (طن)", ini.dedVals["do"], fin.dedVals["do"]],
     ["مياه عذبة (طن)", ini.dedVals.fw, fin.dedVals.fw],
     ["أخرى (طن)", ini.dedVals.other, fin.dedVals.other],
@@ -211,17 +211,17 @@ document.getElementById("clearBtn").addEventListener("click", function(){
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
-/* FINEX sample (from the vessel preliminary stowage plan, 24.11.2026) */
+/* FINEX sample (من خطة التستيف الأولية) */
 document.getElementById("sampleBtn").addEventListener("click", function(){
   var vals = {
-    shipName:"FINEX", voyageInfo:"دمياط — رحلة 08/25 — 24.11.2026",
+    shipName:"فينكس", voyageInfo:"دمياط — رحلة ٠٨/٢٥ — ٢٤/١١/٢٠٢٦",
     final_fP:"7.40", final_fS:"7.40", final_mP:"7.60", final_mS:"7.60", final_aP:"7.80", final_aS:"7.80",
     final_tpc:"17.50", final_dens:"1.025", initial_dens:"1.025"
   };
   Object.keys(vals).forEach(function(id){ var e=document.getElementById(id); if(e) e.value=vals[id]; });
   ["f","m","a"].forEach(function(p){ var mm=meanDraft("final",p); document.getElementById("final_"+p+"Avg").textContent=fmt(mm,3); });
   saveAll();
-  toast("اتعبّى مثال FINEX — كمّل LBP والجداول الهيدروستاتيكية من أوراق المركب");
+  toast("اتعبّى مثال فينكس — كمّل LBP والجداول الهيدروستاتيكية من أوراق المركب");
 });
 
 /* persistence */
