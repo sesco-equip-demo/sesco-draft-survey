@@ -1,11 +1,11 @@
-const CACHE = "sesco-draft-survey-v4";
+const CACHE = "sesco-draft-survey-v5";
 const ASSETS = [
   "./", "./index.html", "./app.js", "./manifest.json",
   "./xlsx.full.min.js", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./cairo-arabic.woff2", "./cairo-latin.woff2"
 ];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(u => fetch(u, {cache:'reload'}).then(r => { if(!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys =>
